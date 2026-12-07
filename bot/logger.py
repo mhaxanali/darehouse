@@ -1,5 +1,11 @@
 # bot/logger.py
 from datetime import datetime
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(levelname)s - %(message)s"
+)
 
 class Colors:
     RESET = "\033[0m"
@@ -17,28 +23,28 @@ class Logger:
     def _timestamp(self) -> str:
         return datetime.now().strftime("%H:%M:%S")
 
-    def _print(self, tag: str, color: str, message: str):
+    def generate_message(self, tag: str, color: str, message: str) -> str:
         ts = f"{Colors.GRAY}[{self._timestamp()}]{Colors.RESET}"
         tag_fmt = f"{color}[{tag}]{Colors.RESET}"
-        print(f"{ts} {tag_fmt} {message}")
+        return f"{ts} {tag_fmt} {message}"
 
     def bot_start(self, user: str, guild_count: int):
-        self._print("STARTUP", Colors.GREEN, f"Logged in as {user} | {guild_count} guilds")
+        logging.info(self.generate_message("STARTUP", Colors.GREEN, f"Logged in as {user} | {guild_count} guilds"))
 
     def cog_load(self, name: str, success: bool = True, error: str = None):
         if success:
-            self._print("COG", Colors.CYAN, f"Loaded: {name}")
+            logging.info(self.generate_message("COG", Colors.CYAN, f"Loaded: {name}"))
         else:
-            self._print("COG", Colors.RED, f"Failed: {name} -> {error}")
+            logging.warning(self.generate_message("COG", Colors.RED, f"Failed: {name} -> {error}"))
 
     def command(self, user: str, command_name: str, guild: str = "DM"):
-        self._print("COMMAND", Colors.MAGENTA, f"{user} ran '{command_name}' in {guild}")
+        logging.info(self.generate_message("COMMAND", Colors.MAGENTA, f"{user} ran '{command_name}' in {guild}"))
 
     def error(self, message: str):
-        self._print("ERROR", Colors.BOLD_RED, message)
+        logging.error(self.generate_message("ERROR", Colors.BOLD_RED, message))
 
     def warning(self, message: str):
-        self._print("WARN", Colors.YELLOW, message)
+        logging.warning(self.generate_message("WARN", Colors.YELLOW, message))
 
     def info(self, message: str):
-        self._print("INFO", Colors.BLUE, message)
+        logging.info(self.generate_message("INFO", Colors.BLUE, message))
