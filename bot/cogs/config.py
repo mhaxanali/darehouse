@@ -125,14 +125,6 @@ class Config(commands.Cog):
             else "Not set"
         )
 
-        modlogs_channel = (
-            f"<#{cfg['mod_logs_channel']}>"
-            if cfg["mod_logs_channel"]
-            else "Not set"
-        )
-
-        modlogs_enabled = "✅" if cfg["enable_mod_logs"] else "❌"
-
         if cfg["is_hard_locked"]:
             lock_status = "🔒 Hard Locked"
         elif cfg["is_locked"]:
@@ -165,24 +157,6 @@ class Config(commands.Cog):
         embed.add_field(
             name="TOD Role",
             value=tod_role,
-            inline=True,
-        )
-
-        embed.add_field(
-            name="\u200b",
-            value="\u200b",
-            inline=True,
-        )
-
-        embed.add_field(
-            name="Mod Logs Channel",
-            value=modlogs_channel,
-            inline=True,
-        )
-
-        embed.add_field(
-            name="Mod Logs Enabled",
-            value=modlogs_enabled,
             inline=True,
         )
 
@@ -483,116 +457,6 @@ class Config(commands.Cog):
         await ctx.send(
             embed=success_embed(
                 f"TOD role set to {resolved.mention}."
-            )
-        )
-
-    # ------------------------------------------------------------------
-    # modlogs
-    # ------------------------------------------------------------------
-
-    @config.group(name="modlogs", invoke_without_command=True)
-    async def config_modlogs(self, ctx: commands.Context) -> None:
-        """Shows modlog-related config subcommands."""
-        await ctx.send_help(ctx.command)
-
-    @config_modlogs.command(name="channel")
-    @has_permissions_or_owner(manage_guild=True)
-    async def modlogs_channel(
-        self,
-        ctx: commands.Context,
-        *,
-        channel: str = None,
-    ) -> None:
-        """Sets or resets the channel moderation actions are logged to."""
-        if channel is None:
-            await ctx.send(
-                embed=error_embed(
-                    "Provide a channel mention/ID, or `reset` to clear it."
-                )
-            )
-            return
-
-        if channel.lower() == "reset":
-            await self.bot.connector.set_mod_logs_channel(
-                ctx.guild.id,
-                None,
-            )
-
-            await ctx.send(
-                embed=success_embed(
-                    "Mod logs channel reset."
-                )
-            )
-            return
-
-        try:
-            resolved = await commands.TextChannelConverter().convert(
-                ctx,
-                channel,
-            )
-        except commands.ChannelNotFound:
-            await ctx.send(
-                embed=error_embed(
-                    "Could not find that channel."
-                )
-            )
-            return
-
-        await self.bot.connector.set_mod_logs_channel(
-            ctx.guild.id,
-            resolved.id,
-        )
-
-        await ctx.send(
-            embed=success_embed(
-                f"Mod logs channel set to {resolved.mention}."
-            )
-        )
-
-    @config_modlogs.command(name="enable")
-    @has_permissions_or_owner(manage_guild=True)
-    async def modlogs_enable(
-        self,
-        ctx: commands.Context,
-    ) -> None:
-        """Enables mod log posting (requires a channel to be set first)."""
-        cfg = self.bot.connector.get_guild_config(ctx.guild.id)
-
-        if cfg["mod_logs_channel"] is None:
-            await ctx.send(
-                embed=error_embed(
-                    "Set a mod logs channel first with "
-                    "`+config modlogs channel`."
-                )
-            )
-            return
-
-        await self.bot.connector.set_enable_mod_logs(
-            ctx.guild.id,
-            True,
-        )
-
-        await ctx.send(
-            embed=success_embed(
-                "Mod logs enabled."
-            )
-        )
-
-    @config_modlogs.command(name="disable")
-    @has_permissions_or_owner(manage_guild=True)
-    async def modlogs_disable(
-        self,
-        ctx: commands.Context,
-    ) -> None:
-        """Disables mod log posting."""
-        await self.bot.connector.set_enable_mod_logs(
-            ctx.guild.id,
-            False,
-        )
-
-        await ctx.send(
-            embed=success_embed(
-                "Mod logs disabled."
             )
         )
 
